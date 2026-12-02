@@ -1,5 +1,5 @@
 {
-  description = "Advent 2025 Env";
+  description = "Advent 2026 Env";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
