@@ -1,24 +1,19 @@
 use clap::Parser;
 use itertools::Itertools;
-use std::{
-    fs::File,
-    io::{BufRead, BufReader},
-};
+use std::fs;
+use std::time::Instant;
+use tracing::{debug, info};
 
 #[derive(Parser, Debug)]
 #[command(author, version, about, long_about = None)]
 struct Args {
-    #[arg(long, default_value = "")]
-    data_file: String,
     #[arg(long)]
+    data_file: Option<String>,
+    #[arg(short, long)]
     debug: bool,
+    #[arg(short, long, value_parser = clap::value_parser!(u8).range(1..=2))]
+    part: Option<u8>,
 }
-
-// #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-// struct Position {
-//     x: i64,
-//     y: i64,
-// }
 
 #[derive(Debug, Clone, Hash)]
 struct Input {
@@ -27,39 +22,46 @@ struct Input {
 
 fn main() {
     let args = Args::parse();
-    let data_file = if args.data_file.is_empty() {
-        format!("{}/src/data.txt", env!("CARGO_MANIFEST_DIR"))
-    } else {
-        args.data_file
-    };
+    common::init_logging(args.debug);
 
-    let input = parse(&data_file);
+    let data_file = args
+        .data_file
+        .unwrap_or_else(|| format!("{}/src/data.txt", env!("CARGO_MANIFEST_DIR")));
+    let raw = fs::read_to_string(&data_file)
+        .unwrap_or_else(|e| panic!("Failed to read '{data_file}': {e}"));
 
-    let result1 = part1(&input);
-    println!("Part1: {}", result1);
+    let t0 = Instant::now();
+    let input = parse(&raw);
+    info!("Parsed in {:?}", t0.elapsed());
 
-    println!("Part 2: {}", part2(&input))
+    if args.part.is_none() || args.part == Some(1) {
+        let t1 = Instant::now();
+        let result1 = part1(&input);
+        println!("Part 1: {result1} ({:?})", t1.elapsed());
+    }
+
+    if args.part.is_none() || args.part == Some(2) {
+        let t2 = Instant::now();
+        let result2 = part2(&input);
+        println!("Part 2: {result2} ({:?})", t2.elapsed());
+    }
 }
 
 fn part1(input: &Input) -> i64 {
+    debug!(rows = input.values.len(), "Solving part 1");
     0
 }
 
 fn part2(input: &Input) -> i64 {
+    debug!(rows = input.values.len(), "Solving part 2");
     0
 }
 
-fn parse(file: &str) -> Input {
-    let file = File::open(file).expect("Failed to open file");
-    let reader = BufReader::new(file);
-    let lines: Vec<String> = reader
-        .lines()
-        .map(|line| line.expect("Failed to read line"))
-        .collect();
-
+fn parse(input: &str) -> Input {
     Input {
-        values: lines
-            .iter()
+        values: input
+            .lines()
+            .filter(|line| !line.is_empty())
             .map(|line| {
                 line.split_ascii_whitespace()
                     .map(|v| v.parse::<i64>().unwrap())
@@ -67,82 +69,23 @@ fn parse(file: &str) -> Input {
             })
             .collect_vec(),
     }
-
-    /*
-     * Alternative implementations:
-     */
-
-    // Two sections separated by a newline
-    // Input {
-    //     first: lines
-    //         .iter()
-    //         .take_while(|line| !line.is_empty())
-    //         .map(|line| line.split_once('|').unwrap())
-    //         .map(|(a, b)| (a.parse::<i64>().unwrap(), b.parse::<i64>().unwrap()))
-    //         .collect_vec(),
-    //     second: lines
-    //         .iter()
-    //         .skip_while(|line| !line.is_empty())
-    //         .filter(|line| !line.is_empty())
-    //         .map(|line| {
-    //             line.split(',')
-    //                 .map(|page| page.parse::<i64>().unwrap())
-    //                 .collect_vec()
-    //         })
-    //         .collect_vec(),
-    // }
-
-    // Creates a HashMap<char, Vec<Position>>
-    // let map_limits = Position {
-    //     x: lines[0].len() as i64,
-    //     y: lines.len() as i64,
-    // };
-
-    // Input {
-    //     antennas: lines
-    //         .into_iter()
-    //         .enumerate()
-    //         .flat_map(|(y, line)| {
-    //             line.chars()
-    //                 .enumerate()
-    //                 .filter(|(_, c)| *c != '.')
-    //                 .map(|(x, c)| {
-    //                     (
-    //                         c,
-    //                         Position {
-    //                             x: x as i64,
-    //                             y: y as i64,
-    //                         },
-    //                     )
-    //                 })
-    //                 .collect_vec()
-    //         })
-    //         .sorted_by(|(a, _), (b, _)| Ord::cmp(a, b))
-    //         .chunk_by(|(c, _)| *c)
-    //         .into_iter()
-    //         .map(|(c, positions)| (c, positions.map(|(_, p)| p).collect_vec()))
-    //         .collect(),
-    //     map_limits,
-    // }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    const TEST_FILE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/src/tests.txt");
+
     #[test]
     fn test_part1() {
-        let input = parse(&(env!("CARGO_MANIFEST_DIR").to_owned() + "/src/test1.txt"));
-        let result1 = part1(&input);
-
-        assert_eq!(result1, 0);
+        common::init_test_logging();
+        common::run_part1_cases(TEST_FILE, parse, part1);
     }
 
     #[test]
     fn test_part2() {
-        let input = parse(&(env!("CARGO_MANIFEST_DIR").to_owned() + "/src/test1.txt"));
-        let result2 = part2(&input);
-
-        assert_eq!(result2, 0);
+        common::init_test_logging();
+        common::run_part2_cases(TEST_FILE, parse, part2);
     }
 }
