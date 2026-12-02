@@ -59,7 +59,19 @@ fn part1(input: &Input) -> i64 {
 }
 
 fn part2(input: &Input) -> i64 {
-    0
+    let results = input
+        .values
+        .iter()
+        .sorted()
+        .chunk_by(|v| *v)
+        .into_iter()
+        .map(|(key, chunk)| (key, chunk.count()))
+        .sorted_by_key(|(_, count)| *count)
+        .take(3)
+        .map(|(key, _)| *key)
+        .collect_vec();
+
+    return results.get(0).unwrap() * results.get(1).unwrap() * results.get(2).unwrap();
 }
 
 fn parse(file: &str) -> Input {
@@ -152,6 +164,6 @@ mod tests {
         let input = parse(&(env!("CARGO_MANIFEST_DIR").to_owned() + "/src/test1.txt"));
         let result2 = part2(&input);
 
-        assert_eq!(result2, 0);
+        assert_eq!(result2, 193050);
     }
 }
