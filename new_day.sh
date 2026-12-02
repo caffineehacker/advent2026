@@ -1,14 +1,23 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-DAY_OF_MONTH=`date -d tomorrow +%d`
+DAY_ARG="${1:-$(date -d tomorrow +%d)}"
+DAY_INT=$((10#$DAY_ARG))
+printf -v DAY_OF_MONTH "%02d" "$DAY_INT"
 DAY="day$DAY_OF_MONTH"
-cp -R template $DAY
-cd $DAY
+
+if [ -d "$DAY" ]; then
+    echo "Error: $DAY already exists." >&2
+    exit 1
+fi
+
+cp -R template "$DAY"
+cd "$DAY"
 sed -i "s/\"daytodo\"/\"$DAY\"/g" Cargo.toml
 cargo test
 
-rm src/data.txt
+rm -f src/data.txt
 # Download puzzle input
-aoc d -y 2026 -d $DAY_OF_MONTH -I -i ./src/data.txt
+aoc d -y 2026 -d "$DAY_INT" -I -i ./src/data.txt
 # Print puzzle
-aoc
+aoc read -y 2026 -d "$DAY_INT"

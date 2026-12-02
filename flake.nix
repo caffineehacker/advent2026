@@ -38,7 +38,7 @@
                 "rust-analyzer"
               ];
             })
-            clippy
+            bacon
             vscodium
             aoc-cli
             z3

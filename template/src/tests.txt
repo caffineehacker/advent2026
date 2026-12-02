@@ -1,0 +1,9 @@
+# Add test cases separated by `===` headers:
+#   === part1: <expected>
+#   === part2: <expected>
+#   === optional name | part1: <expected>, part2: <expected>
+# Omit a part (or use `_`) to skip it for that input.
+
+=== example 1 | part1: 0, part2: 0
+1 2 3
+4 5 6

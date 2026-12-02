@@ -1,3 +1,13 @@
 [workspace]
-members = [ "day??"]
+members = ["common", "template", "day??"]
 resolver = "2"
+
+[workspace.dependencies]
+clap = { version = "4", features = ["derive"] }
+common = { path = "common" }
+indicatif = "0.18"
+itertools = "0.15"
+rayon = "1"
+regex = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
