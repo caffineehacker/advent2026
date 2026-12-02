@@ -1,6 +1,7 @@
 use clap::Parser;
 use itertools::Itertools;
 use std::{
+    collections::HashMap,
     fs::File,
     io::{BufRead, BufReader},
 };
@@ -65,7 +66,63 @@ fn part1(input: &Input) -> i64 {
 }
 
 fn part2(input: &Input) -> i64 {
-    0
+    let path = vec!['r', 'o', 'y', 'g', 'b', 'v'];
+    let mut remaining_options: HashMap<usize, usize> = input
+        .values
+        .iter()
+        .sorted()
+        .chunk_by(|c| **c)
+        .into_iter()
+        .map(|(k, v)| {
+            (
+                path.iter().find_position(|c| **c == k).unwrap().0,
+                v.count(),
+            )
+        })
+        .collect();
+
+    let mut current_dist = 0;
+    let mut current_index = 0;
+
+    while !remaining_options.is_empty() {
+        if remaining_options.get(&current_index).is_some() {
+            let count_remaining = remaining_options.get_mut(&current_index).unwrap();
+            *count_remaining -= 1;
+            if *count_remaining == 0 {
+                remaining_options.remove(&current_index);
+            }
+
+            current_dist += path.len();
+        } else {
+            let mut target = if current_index == 0 {
+                path.len() - 1
+            } else {
+                current_index - 1
+            };
+            while !remaining_options.contains_key(&target) {
+                target = if target == 0 {
+                    path.len() - 1
+                } else {
+                    target - 1
+                }
+            }
+            let count_remaining = remaining_options.get_mut(&target).unwrap();
+            *count_remaining -= 1;
+            if *count_remaining == 0 {
+                remaining_options.remove(&target);
+            }
+
+            current_dist += if target <= current_index {
+                (path.len() - current_index) + target
+            } else {
+                target - current_index
+            };
+
+            current_index = target
+        }
+    }
+
+    current_dist as i64
 }
 
 fn parse(file: &str) -> Input {
@@ -152,9 +209,9 @@ mod tests {
 
     #[test]
     fn test_part2() {
-        let input = parse(&(env!("CARGO_MANIFEST_DIR").to_owned() + "/src/test1.txt"));
+        let input = parse(&(env!("CARGO_MANIFEST_DIR").to_owned() + "/src/test2.txt"));
         let result2 = part2(&input);
 
-        assert_eq!(result2, 0);
+        assert_eq!(result2, 32);
     }
 }
