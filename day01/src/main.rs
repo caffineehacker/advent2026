@@ -22,7 +22,7 @@ struct Args {
 
 #[derive(Debug, Clone, Hash)]
 struct Input {
-    values: Vec<Vec<i64>>,
+    values: Vec<i64>,
 }
 
 fn main() {
@@ -42,7 +42,20 @@ fn main() {
 }
 
 fn part1(input: &Input) -> i64 {
-    0
+    let results = input
+        .values
+        .iter()
+        .sorted()
+        .chunk_by(|v| *v)
+        .into_iter()
+        .map(|(key, chunk)| (key, chunk.count()))
+        .sorted_by_key(|(_, count)| *count)
+        .rev()
+        .take(3)
+        .map(|(key, _)| *key)
+        .collect_vec();
+
+    return results.get(0).unwrap() * results.get(1).unwrap() * results.get(2).unwrap();
 }
 
 fn part2(input: &Input) -> i64 {
@@ -60,11 +73,7 @@ fn parse(file: &str) -> Input {
     Input {
         values: lines
             .iter()
-            .map(|line| {
-                line.split_ascii_whitespace()
-                    .map(|v| v.parse::<i64>().unwrap())
-                    .collect()
-            })
+            .map(|line| line.parse::<i64>().unwrap())
             .collect_vec(),
     }
 
@@ -135,7 +144,7 @@ mod tests {
         let input = parse(&(env!("CARGO_MANIFEST_DIR").to_owned() + "/src/test1.txt"));
         let result1 = part1(&input);
 
-        assert_eq!(result1, 0);
+        assert_eq!(result1, 186276);
     }
 
     #[test]
