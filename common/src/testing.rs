@@ -152,6 +152,18 @@ pub fn run_part2_cases<I, R>(
     debug!(ran, path, "Finished part2 test cases");
 }
 
+/// Initialize test logging and run all `part1` cases in `path` against `solution`.
+pub fn test_part1<S: crate::Solution>(solution: &S, path: &str) {
+    crate::init_test_logging();
+    run_part1_cases(path, |s| solution.parse(s), |i| solution.part1(i));
+}
+
+/// Initialize test logging and run all `part2` cases in `path` against `solution`.
+pub fn test_part2<S: crate::Solution>(solution: &S, path: &str) {
+    crate::init_test_logging();
+    run_part2_cases(path, |s| solution.parse(s), |i| solution.part2(i));
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
