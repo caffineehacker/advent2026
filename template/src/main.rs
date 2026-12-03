@@ -1,6 +1,6 @@
 use common::{DefaultArgs, Solution};
 use itertools::Itertools;
-use tracing::debug;
+use tracing::{Level, debug, instrument};
 
 #[derive(Debug, Clone, Hash)]
 struct Input {
@@ -19,6 +19,7 @@ impl Solution for Day {
         Self
     }
 
+    #[instrument(ret, level = Level::DEBUG)]
     fn parse(&self, input: &str) -> Input {
         Input {
             values: input
@@ -33,13 +34,15 @@ impl Solution for Day {
         }
     }
 
+    #[instrument(ret, level = Level::DEBUG)]
     fn part1(&self, input: &Input) -> i64 {
-        debug!(rows = input.values.len(), "Solving part 1");
+        debug!("Solving part 1");
         0
     }
 
+    #[instrument(ret, level = Level::DEBUG)]
     fn part2(&self, input: &Input) -> i64 {
-        debug!(rows = input.values.len(), "Solving part 2");
+        debug!("Solving part 2");
         0
     }
 }
