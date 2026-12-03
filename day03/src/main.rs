@@ -78,7 +78,34 @@ fn part1(input: &Input) -> i64 {
 
 fn part2(input: &Input) -> i64 {
     debug!(rows = input.values.height, "Solving part 2");
-    0
+    // Same as part 1, but more places we need to check
+    // To avoid duplicate counting, we must go to the right at least one square from our starting point to find the second point and then we must go down at least one square from there
+    let mut count = 0;
+    for x in 0..input.values.width {
+        for y in 0..input.values.height {
+            let upper_left = Pos::new(x, y);
+            if *input.values.get(upper_left).unwrap() == '#' {
+                // Now look for a potential match. We will not accept straight down since that will duplicate it
+                for ur_x in (upper_left.x + 1)..input.values.width {
+                    for ur_y in upper_left.y..input.values.height {
+                        let upper_right = Pos::new(ur_x, ur_y);
+                        if *input.values.get(upper_right).unwrap() == '#' {
+                            // now find the mirrors to see if they are # too
+                            let bottom_right = Pos::new(ur_x - (ur_y - y), ur_y + ur_x - x);
+                            let bottom_left = Pos::new(x - (ur_y - y), y + ur_x - x);
+                            if input.values.get(bottom_left).cloned() == Some('#')
+                                && input.values.get(bottom_right).cloned() == Some('#')
+                            {
+                                count += 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    count
 }
 
 fn parse(input: &str) -> Input {
