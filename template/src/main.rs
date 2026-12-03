@@ -7,6 +7,7 @@ struct Input {
     values: Vec<Vec<i64>>,
 }
 
+#[derive(Debug)]
 struct Day;
 
 impl Solution for Day {
@@ -19,7 +20,7 @@ impl Solution for Day {
         Self
     }
 
-    #[instrument(ret, level = Level::DEBUG)]
+    #[instrument(skip_all, ret, level = Level::DEBUG)]
     fn parse(&self, input: &str) -> Input {
         Input {
             values: input
@@ -34,15 +35,13 @@ impl Solution for Day {
         }
     }
 
-    #[instrument(ret, level = Level::DEBUG)]
-    fn part1(&self, input: &Input) -> i64 {
-        debug!("Solving part 1");
+    #[instrument(skip_all, ret, level = Level::DEBUG)]
+    fn part1(&self, _input: &Input) -> i64 {
         0
     }
 
-    #[instrument(ret, level = Level::DEBUG)]
-    fn part2(&self, input: &Input) -> i64 {
-        debug!("Solving part 2");
+    #[instrument(skip_all, ret, level = Level::DEBUG)]
+    fn part2(&self, _input: &Input) -> i64 {
         0
     }
 }
