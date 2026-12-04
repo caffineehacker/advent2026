@@ -67,8 +67,10 @@ impl Solution for Day {
     }
 
     #[instrument(skip_all, ret, level = Level::DEBUG)]
-    fn part2(&self, _input: &Input) -> i64 {
-        0
+    fn part2(&self, input: &Input) -> i64 {
+        self.part1(&Input {
+            values: vec![input.values.concat()],
+        })
     }
 }
 
