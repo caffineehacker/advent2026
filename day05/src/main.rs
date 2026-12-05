@@ -126,8 +126,50 @@ impl Solution for Day {
     }
 
     #[instrument(skip_all, ret, level = Level::DEBUG)]
-    fn part2(&self, _input: &Input) -> i64 {
-        0
+    fn part2(&self, input: &Input) -> i64 {
+        // Make lambdas for each button
+        let funcs: Vec<Box<dyn Fn(i64) -> i64>> = input
+            .values
+            .iter()
+            .map(|btn| {
+                if btn.contains("*") {
+                    mul(btn)
+                } else if btn.contains("/") {
+                    div(btn)
+                } else if btn.contains("->") {
+                    replace(btn)
+                } else if btn.contains("bksp") {
+                    backspace()
+                } else if btn.contains("oct") {
+                    octal()
+                } else {
+                    append(btn)
+                }
+            })
+            .collect_vec();
+
+        // We only need to store the number and not the number of button presses now
+        let mut queue = Vec::new();
+        // State is (number, button pushes)
+        queue.push(0);
+        let mut seen_states: HashSet<i64> = HashSet::new();
+        while let Some(state) = queue.pop() {
+            if seen_states.contains(&state) {
+                continue;
+            }
+
+            seen_states.insert(state);
+
+            for func in funcs.iter() {
+                let result = func(state);
+                if result > 9999 {
+                    continue;
+                }
+                queue.push(result);
+            }
+        }
+
+        seen_states.into_iter().sum::<i64>()
     }
 }
 
