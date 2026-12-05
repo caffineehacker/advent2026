@@ -212,6 +212,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "day05"
+version = "0.1.0"
+dependencies = [
+ "clap",
+ "common",
+ "indicatif",
+ "itertools",
+ "rayon",
+ "regex",
+ "tracing",
+]
+
+[[package]]
 name = "daytodo"
 version = "0.1.0"
 dependencies = [
