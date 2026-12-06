@@ -123,6 +123,16 @@ impl Grid<char> {
     }
 }
 
+impl<T: Copy> Grid<T> {
+    pub fn with_initial_value(width: i64, height: i64, init_value: T) -> Self {
+        Self {
+            width,
+            height,
+            cells: [init_value].repeat((height * width) as usize),
+        }
+    }
+}
+
 impl<T> Grid<T> {
     pub fn from_str_mapped(input: &str, mut f: impl FnMut(char) -> T) -> Self {
         let lines: Vec<&str> = input.lines().filter(|l| !l.is_empty()).collect();
