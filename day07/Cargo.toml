@@ -11,3 +11,4 @@ itertools = { workspace = true }
 rayon = { workspace = true }
 regex = { workspace = true }
 tracing = { workspace = true }
+z3 = "0.25.0"
