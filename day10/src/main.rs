@@ -1,6 +1,10 @@
-use std::collections::{HashSet, VecDeque};
+use std::{
+    cmp::Reverse,
+    collections::{BinaryHeap, HashSet, VecDeque},
+};
 
-use common::{DefaultArgs, Grid, Pos, Solution};
+use common::{DefaultArgs, Direction, Grid, Pos, Solution};
+use indicatif::ProgressBar;
 use itertools::Itertools;
 use tracing::{Level, debug, instrument};
 
@@ -37,6 +41,73 @@ fn get_shortest_path(grid: &Grid<char>, start_pos: Pos) -> i64 {
     }
 
     0
+}
+
+fn get_shortest_path_parallel(grid: &Grid<char>, robots: &Vec<Pos>) -> i64 {
+    let shelters = grid
+        .iter_positions()
+        .filter(|(_, c)| **c == 'S')
+        .map(|(pos, _)| pos)
+        .collect_vec();
+    let mut seen_states = HashSet::new();
+    let mut states = BinaryHeap::new();
+    states.push(Reverse((0, 0, robots.clone())));
+
+    // A simple search is too inefficient so we need an A*
+
+    while let Some(Reverse((_, steps, positions))) = states.pop() {
+        debug!(
+            "{} processed, {} remaining",
+            seen_states.len(),
+            states.len()
+        );
+        if !seen_states.insert(positions.clone()) {
+            continue;
+        }
+
+        let mut all_in_shelter = true;
+        for robot in positions.iter() {
+            if *grid.get(*robot).unwrap() != 'S' {
+                all_in_shelter = false;
+                break;
+            }
+        }
+        if all_in_shelter {
+            return steps;
+        }
+
+        for direction in [
+            Direction::Down,
+            Direction::Left,
+            Direction::Right,
+            Direction::Up,
+        ] {
+            let new_positions = positions
+                .iter()
+                .map(|pos| {
+                    let new_pos = pos.step(direction);
+                    if *grid.get(new_pos).unwrap() == '#' {
+                        *pos
+                    } else {
+                        new_pos
+                    }
+                })
+                .collect_vec();
+            let new_lowest_possible_cost = new_positions
+                .iter()
+                .zip(&shelters)
+                .map(|(pos, dest)| steps + 1 + pos.manhattan_distance(*dest))
+                .max()
+                .unwrap();
+            states.push(Reverse((
+                new_lowest_possible_cost,
+                steps + 1,
+                new_positions,
+            )));
+        }
+    }
+
+    panic!("No states remain");
 }
 
 #[derive(Debug)]
@@ -86,8 +157,23 @@ impl Solution for Day {
     }
 
     #[instrument(skip_all, ret, level = Level::DEBUG)]
-    fn part2(&self, _input: &Input) -> i64 {
-        0
+    fn part2(&self, input: &Input) -> i64 {
+        // Basically the same and completely expected
+
+        let mut total = 1;
+        for maze in input.values.iter() {
+            let robots = maze
+                .iter_positions()
+                .filter(|(_, c)| **c == '@')
+                .map(|(pos, _)| pos)
+                .collect_vec();
+
+            let maze_value = get_shortest_path_parallel(&maze, &robots);
+
+            total *= maze_value;
+        }
+
+        total
     }
 }
 
