@@ -1,0 +1,13 @@
+[package]
+name = "day12"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+clap = { workspace = true }
+common = { workspace = true }
+indicatif = { workspace = true }
+itertools = { workspace = true }
+rayon = { workspace = true }
+regex = { workspace = true }
+tracing = { workspace = true }

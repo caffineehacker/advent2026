@@ -185,6 +185,22 @@ impl<T> Grid<T> {
             .find(|(_, v)| predicate(v))
             .map(|(p, _)| p)
     }
+
+    pub fn map<U>(&self, map_fn: impl Fn(Pos, &T) -> U) -> Grid<U> {
+        Grid {
+            width: self.width,
+            height: self.height,
+            cells: self
+                .cells
+                .iter()
+                .enumerate()
+                .map(move |(i, val)| {
+                    let i = i as i64;
+                    map_fn(Pos::new(i % self.width, i / self.width), val)
+                })
+                .collect(),
+        }
+    }
 }
 
 #[cfg(test)]
